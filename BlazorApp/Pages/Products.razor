@@ -1,0 +1,52 @@
+@page "/products"
+@inject BlazorApp.Data.IProductService ProductService
+@inject NavigationManager NavManager
+
+<h3>Productos</h3>
+
+<button class="btn btn-success mb-3" @onclick='(() => NavManager.NavigateTo("/createproduct"))'>Agregar Producto</button>
+
+@if (products == null)
+{
+    <p>Cargando...</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr><th>Nombre</th><th>Precio</th><th>Stock</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var p in products)
+            {
+                <tr>
+                    <td>@p.Name</td>
+                    <td>@p.Price</td>
+                    <td>@p.Stock</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<BlazorApp.Data.Product>? products;
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadProducts();
+    }
+
+    private async Task LoadProducts()
+    {
+        try
+        {
+            products = await ProductService.GetAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+    }
+}

@@ -1,0 +1,47 @@
+@page "/createproduct"
+@inject BlazorApp.Data.IProductService ProductService
+@inject NavigationManager NavManager
+
+<h4>Agregar producto</h4>
+
+<EditForm Model="newProduct" OnValidSubmit="HandleValidSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+    <div class="mb-2">
+        <label>Nombre</label>
+        <InputText @bind-Value="newProduct.Name" class="form-control" />
+    </div>
+    <div class="mb-2">
+        <label>Precio</label>
+        <InputNumber @bind-Value="newProduct.Price" class="form-control" />
+    </div>
+    <div class="mb-2">
+        <label>Stock</label>
+        <InputNumber @bind-Value="newProduct.Stock" class="form-control" />
+    </div>
+    <button class="btn btn-primary" type="submit">Agregar</button>
+</EditForm>
+
+@if (error != null)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+@code {
+    private BlazorApp.Data.Product newProduct = new BlazorApp.Data.Product();
+    private string? error;
+
+    private async Task HandleValidSubmit()
+    {
+        try
+        {
+            await ProductService.CreateAsync(newProduct);
+            newProduct = new BlazorApp.Data.Product();
+            NavManager.NavigateTo("/products");
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+    }
+}
